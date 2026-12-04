@@ -6,7 +6,7 @@ Ce dépôt reprend le [starter OpenClassrooms](https://github.com/OpenClassrooms
 
 ## État du projet
 
-L'environnement de développement est configuré. La page d'accueil provient du starter. L'authentification, les profils, thèmes, abonnements, articles et commentaires restent à développer ; les liens de connexion et d'inscription conduisent actuellement à une page 404.
+L'environnement de développement est configuré. La migration initiale crée les tables du MVP et le script de données initiales ajoute trois thèmes. L'accueil provient du starter. Les formulaires de connexion et d'inscription ainsi que les écrans connectés restent à développer.
 
 ## Prérequis
 
@@ -27,13 +27,17 @@ Le script télécharge si nécessaire la version Windows x64 officielle de Node.
 
 Sur les autres systèmes, utiliser son gestionnaire de versions Node.js avec `.nvmrc` ou `.node-version`.
 
+Dans VS Code, ouvrir la racine du dépôt. Dans un fichier TypeScript, choisir **TypeScript: Select TypeScript Version**, puis **Use Workspace Version**. Dans le terminal PowerShell intégré, activer Node.js avec le script ci-dessus et vérifier sa version avec `node --version`.
+
 ## Installation et lancement
 
 ```bash
 npm ci
 npm run setup:env
 npm run db:up
+npm run db:migrate
 npm run db:generate
+npm run db:seed
 npm run dev
 ```
 
@@ -56,12 +60,18 @@ PostgreSQL 17 est accessible uniquement sur l'interface locale, avec un volume D
 | `npm run db:down` | Arrêter PostgreSQL en conservant les données |
 | `npm run db:validate` | Valider la configuration et le schéma Prisma |
 | `npm run db:generate` | Générer le client Prisma dans `generated/prisma/` |
+| `npm run db:migrate` | Appliquer les migrations dans la base de développement |
 | `npm run db:migrate -- --name nom_migration` | Créer et appliquer une migration de développement |
-| `npm run db:studio` | Explorer les données après ajout des modèles |
+| `npm run db:seed` | Ajouter JavaScript, React et Bases de données |
+| `npm run db:studio` | Explorer les tables et les données locales |
 
-Le schéma Prisma contient le générateur et la configuration PostgreSQL. Le client peut être généré dès l'installation. Les modèles et les tables métier seront ajoutés avec la première migration. Les migrations seront versionnées dans `prisma/migrations/`.
+La migration `init` dans `prisma/migrations/` crée les tables du MVP et les tables techniques de Better Auth. Le schéma technique a été comparé à celui généré par le CLI Better Auth 1.7.28 avec le plugin `username`.
+
+Le script `prisma/seed.mjs` utilise un identifiant fixe par thème. PostgreSQL ignore une insertion si cet identifiant existe déjà. On peut donc relancer `npm run db:seed` pour compléter les données sans créer de doublons.
 
 Vérifications locales du 20 novembre 2026 sous Node.js 22.23.5. `npm ci`, `npm run check`, `npm run build`, `npm run db:validate` et `npm run db:generate` ont abouti. Le client Prisma a exécuté `SELECT 1` sur PostgreSQL 17. L'accueil répond en HTTP 200, et les routes de connexion et d'inscription restent à implémenter.
+
+Vérifications du 27 novembre 2026. La migration `init` a été appliquée à la base locale. Le seed a ajouté trois thèmes, puis zéro au deuxième lancement. Les trois thèmes ont été lus avec Prisma et affichés dans Prisma Studio. ESLint, TypeScript et le build Next.js ont réussi après la migration.
 
 ## Stack retenue pour le MVP
 
@@ -79,8 +89,8 @@ Les contraintes imposent Node.js 22, Next.js 16 App Router, TypeScript, React et
 | Formulaires | Formulaires React, Server Actions, `useActionState` et `useFormStatus` | Soumission, erreurs et états d'attente gérés avec les outils déjà fournis par React/Next.js | Inclus dans le socle ; formulaires à développer |
 | Validation | Zod 4.6.7 | Règles partagées et validation systématique des entrées sur le serveur | Installé |
 | Base relationnelle | PostgreSQL 17 avec Docker Compose en développement | Relations entre utilisateurs, thèmes, abonnements, articles et commentaires ; contraintes d'intégrité | Connexion vérifiée localement |
-| ORM et migrations | Prisma 7.10.1 et `@prisma/adapter-pg` | Accès typés, migrations versionnées et intégration avec PostgreSQL et Better Auth | Configuration, schéma et génération vérifiés. Modèles métier à ajouter |
-| Authentification | Better Auth, adaptateur Prisma et plugin `username` | Connexion par e-mail ou pseudo, mots de passe, sessions persistantes et révocation | À installer et configurer |
+| ORM et migrations | Prisma 7.10.1 et `@prisma/adapter-pg` | Accès typés, migrations versionnées et intégration avec PostgreSQL et Better Auth | Schéma métier et migration initiale disponibles |
+| Authentification | Better Auth, adaptateur Prisma et plugin `username` | Connexion par e-mail ou pseudo, mots de passe, sessions persistantes et révocation | Tables techniques préparées. Bibliothèque et formulaires à intégrer |
 | Tests unitaires et composants | Vitest, React Testing Library et jsdom | Validation des règles métier, schémas Zod et interactions des composants synchrones | À installer et configurer |
 | Tests d'intégration | Vitest et base PostgreSQL de test dédiée | Vérification des contraintes, relations et accès aux données sans toucher à la base de développement | À configurer avec les premiers modèles |
 | Tests de parcours | Playwright | Parcours critiques, rendu des composants serveur asynchrones et vérification mobile/ordinateur | À installer et configurer |
@@ -131,10 +141,10 @@ Le MVP utilise les états React et les URL pour les interactions nécessaires. L
 
 ### Mise en place restante
 
-1. Définir les modèles métier et ceux de Better Auth, puis créer la première migration et les thèmes initiaux. Générer le client Prisma et le connecter à PostgreSQL avec l'adaptateur installé.
-2. Configurer les règles de validation, les services serveur et les formulaires d'authentification.
-3. Installer les outils de test et ajouter les vérifications au rythme des parcours développés. Playwright couvre les pages avec des composants serveur asynchrones. Vitest couvre les fonctions et composants synchrones.
-4. Ajouter les contrôles automatisés dans GitHub Actions lorsque les premières suites existent, puis mesurer les performances des écrans livrés.
+1. Réaliser la première fonctionnalité de bout en bout avec un formulaire, un controller et un service qui accède aux tables créées par la migration initiale.
+2. Développer les autres parcours du MVP en suivant les spécifications et les maquettes.
+3. Ajouter les vérifications au rythme des parcours développés. Playwright couvre les pages avec des composants serveur asynchrones. Vitest couvre les fonctions et composants synchrones.
+4. Ajouter les contrôles automatisés lorsque les premières suites existent, puis mesurer les performances des écrans livrés.
 
 ### Documentation des choix
 
