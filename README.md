@@ -6,7 +6,7 @@ Ce dépôt reprend le [starter OpenClassrooms](https://github.com/OpenClassrooms
 
 ## État du projet
 
-L'environnement de développement est configuré. La migration initiale crée les tables du MVP et le script de données initiales ajoute trois thèmes. L'accueil provient du starter. Les formulaires de connexion et d'inscription ainsi que les écrans connectés restent à développer.
+L'environnement de développement est configuré. La migration initiale crée les tables du MVP et le script de données initiales ajoute trois thèmes. Le lien « S'inscrire » de l'accueil ouvre le formulaire de création de compte. Les parcours de connexion et les écrans connectés restent à développer.
 
 ## Prérequis
 
@@ -43,7 +43,7 @@ npm run dev
 
 Ouvrir [http://localhost:3000](http://localhost:3000).
 
-`setup:env` crée `.env` à partir de `.env.example`, avec un mot de passe PostgreSQL et un secret d'authentification aléatoires. Il conserve un `.env` déjà présent. Ce fichier est ignoré par Git. Le secret est préparé pour la future authentification ; celle-ci n'est pas encore installée.
+`setup:env` crée `.env` à partir de `.env.example`, avec un mot de passe PostgreSQL et un secret d'authentification aléatoires. Il conserve un `.env` déjà présent. Ce fichier est ignoré par Git. Le service d'inscription utilise `AUTH_SECRET` et `AUTH_URL`.
 
 PostgreSQL 17 est accessible uniquement sur l'interface locale, avec un volume Docker persistant. Les identifiants et le port sont dans `.env`. Après création du volume, modifier `POSTGRES_PASSWORD` dans `.env` ne modifie pas le mot de passe déjà enregistré dans PostgreSQL.
 
@@ -90,7 +90,7 @@ Les contraintes imposent Node.js 22, Next.js 16 App Router, TypeScript, React et
 | Validation | Zod 4.6.7 | Règles partagées et validation systématique des entrées sur le serveur | Installé |
 | Base relationnelle | PostgreSQL 17 avec Docker Compose en développement | Relations entre utilisateurs, thèmes, abonnements, articles et commentaires ; contraintes d'intégrité | Connexion vérifiée localement |
 | ORM et migrations | Prisma 7.10.1 et `@prisma/adapter-pg` | Accès typés, migrations versionnées et intégration avec PostgreSQL et Better Auth | Schéma métier et migration initiale disponibles |
-| Authentification | Better Auth, adaptateur Prisma et plugin `username` | Connexion par e-mail ou pseudo, mots de passe, sessions persistantes et révocation | Tables techniques préparées. Bibliothèque et formulaires à intégrer |
+| Authentification | Better Auth, adaptateur Prisma et plugin `username` | Inscription par mot de passe, connexion prévue par e-mail ou pseudo et sessions en base | Inscription implémentée. Connexion et déconnexion à intégrer |
 | Tests unitaires et composants | Vitest, React Testing Library et jsdom | Validation des règles métier, schémas Zod et interactions des composants synchrones | À installer et configurer |
 | Tests d'intégration | Vitest et base PostgreSQL de test dédiée | Vérification des contraintes, relations et accès aux données sans toucher à la base de développement | À configurer avec les premiers modèles |
 | Tests de parcours | Playwright | Parcours critiques, rendu des composants serveur asynchrones et vérification mobile/ordinateur | À installer et configurer |
@@ -117,7 +117,11 @@ Server Component -> service de lecture -> Prisma -> PostgreSQL
 Authentification -> route Better Auth -> adaptateur Prisma -> PostgreSQL
 ```
 
-Par exemple, le formulaire d'abonnement transmet l'identifiant du thème. Le controller lit la session pour identifier l'utilisateur. Le service vérifie le thème et enregistre le lien avec cet utilisateur. L'écran peut alors afficher « Déjà abonné ».
+Pour l'inscription, le formulaire envoie le pseudo, l'e-mail et le mot de passe au controller. Celui-ci vérifie les champs avec Zod. Le service appelle Better Auth, qui enregistre le compte dans `User` et l'identifiant avec le mot de passe haché dans `Account`.
+
+### Essayer l'inscription
+
+Depuis l'accueil, cliquer sur « S'inscrire ». Un mot de passe trop faible affiche une erreur dans le formulaire. Une demande valide affiche une confirmation sur la page. Pour vérifier le compte en développement, ouvrir Prisma Studio et consulter la table `user`. La connexion sera ajoutée avec les parcours du MVP.
 
 ### Authentification et protection des données
 
@@ -141,10 +145,9 @@ Le MVP utilise les états React et les URL pour les interactions nécessaires. L
 
 ### Mise en place restante
 
-1. Réaliser la première fonctionnalité de bout en bout avec un formulaire, un controller et un service qui accède aux tables créées par la migration initiale.
-2. Développer les autres parcours du MVP en suivant les spécifications et les maquettes.
-3. Ajouter les vérifications au rythme des parcours développés. Playwright couvre les pages avec des composants serveur asynchrones. Vitest couvre les fonctions et composants synchrones.
-4. Ajouter les contrôles automatisés lorsque les premières suites existent, puis mesurer les performances des écrans livrés.
+1. Développer la connexion, la déconnexion et les autres parcours du MVP en suivant les spécifications et les maquettes.
+2. Ajouter les vérifications au rythme des parcours développés. Playwright couvre les pages avec des composants serveur asynchrones. Vitest couvre les fonctions et composants synchrones.
+3. Ajouter les contrôles automatisés lorsque les premières suites existent, puis mesurer les performances des écrans livrés.
 
 ### Documentation des choix
 
@@ -163,6 +166,8 @@ Les justifications, limites, schémas, résultats de tests et mesures réelles a
 ## Audit des dépendances
 
 Audit du 20 novembre 2026 après migration de Prisma : 16 alertes, dont 10 modérées et 6 élevées, et aucune critique. `npm audit --omit=dev` signale trois alertes élevées dans la chaîne `prisma` → `@prisma/config` → `effect`.
+
+Audit du 4 décembre 2026 après l'ajout de Better Auth. La mise à jour ciblée de `cross-spawn` vers 7.1.2 a retiré l'alerte critique apparue depuis le précédent audit. Le total est de 10 alertes modérées et 6 élevées, dont 3 élevées dans l'audit des dépendances de production.
 
 Ces alertes restent à traiter. Les corrections proposées impliquant des changements majeurs ou une rétrogradation des outils n'ont pas été appliquées automatiquement. Relancer `npm audit` pour consulter l'état courant.
 
