@@ -1,12 +1,15 @@
 # MDD - Monde de Dév
 
-Socle du projet 5 : un réseau social pour développeurs.
+MDD est le réseau social du projet 5 OpenClassrooms. Le MVP permet de publier des articles, d’échanger en commentaires et de suivre des thèmes de développement.
 
 Ce dépôt reprend le [starter OpenClassrooms](https://github.com/OpenClassrooms-Student-Center/DFSJS-Prenez-en-charge-le-d-veloppement-d-une-application-full-stack-JavaScript-compl-te) au commit `0f1b3ea`. L'historique initial est conservé ; `origin` désigne le dépôt du projet et `upstream` le starter.
 
 ## État du projet
 
-Le MVP permet de créer un compte, modifier son profil, gérer ses abonnements, publier un article ou un commentaire et lire le fil des thèmes suivis. La migration initiale crée les tables et le script de données initiales ajoute trois thèmes. Les pages adaptent leur mise en page à la largeur de l'écran.
+Le MVP permet de créer un compte, modifier son profil et lire un fil personnalisé. La migration initiale crée les tables et le script de données initiales ajoute trois thèmes. Les pages adaptent leur mise en page à la largeur de l'écran.
+
+- La [documentation du projet](DOCUMENTATION.md) décrit les parcours, le modèle de données et les vérifications réalisées.
+- La [préparation à la review](DOCUMENTATION.md#préparer-la-review) suit le trajet d'une action de l'écran jusqu'à PostgreSQL.
 
 ## Prérequis
 
@@ -52,7 +55,7 @@ PostgreSQL 17 est accessible uniquement sur l'interface locale, avec un volume D
 | Commande | Usage |
 | --- | --- |
 | `npm run dev` | Serveur Next.js avec rechargement automatique |
-| `npm run check` | ESLint et vérification TypeScript |
+| `npm run check` | ESLint, génération des types de routes Next.js et vérification TypeScript |
 | `npm test` | Lancer les tests unitaires avec Vitest |
 | `npm run test:coverage` | Lancer les tests et produire le rapport de couverture V8 |
 | `npm run build` | Compilation de production |
@@ -71,9 +74,7 @@ La migration `init` dans `prisma/migrations/` crée les tables du MVP et les tab
 
 Le script `prisma/seed.mjs` utilise un identifiant fixe par thème. PostgreSQL ignore une insertion si cet identifiant existe déjà. On peut donc relancer `npm run db:seed` pour compléter les données sans créer de doublons.
 
-Vérifications locales du 20 novembre 2026 sous Node.js 22.23.5. `npm ci`, `npm run check`, `npm run build`, `npm run db:validate` et `npm run db:generate` ont abouti. Le client Prisma a exécuté `SELECT 1` sur PostgreSQL 17. L'accueil répond en HTTP 200, et les routes de connexion et d'inscription restent à implémenter.
-
-Vérifications du 27 novembre 2026. La migration `init` a été appliquée à la base locale. Le seed a ajouté trois thèmes, puis zéro au deuxième lancement. Les trois thèmes ont été lus avec Prisma et affichés dans Prisma Studio. ESLint, TypeScript et le build Next.js ont réussi après la migration.
+Lancer `npm run setup:env` et `npm run db:generate` avant la première vérification TypeScript. Le client Prisma et les types de routes Next.js sont générés localement.
 
 ## Stack retenue pour le MVP
 
@@ -87,8 +88,8 @@ Les contraintes imposent Node.js 22, Next.js 16 App Router, TypeScript, React et
 | Framework | Next.js 16.4.6 App Router | Pages, Server Components, Server Actions et routes serveur dans une application | Installé |
 | Interface | React 19.2.9 et TypeScript 5.9.3 en mode strict | Composants typés, types Node alignés sur la version 22 | Installé |
 | Styles | Tailwind CSS 4.1.18 | Grilles et navigation responsive, avec les variables de thème du starter | Installé |
-| Composants | shadcn/ui, primitives Radix UI et icônes Lucide | Composants réutilisables à adapter aux couleurs, espacements et comportements des maquettes | Outils installés ; composants à créer selon les besoins |
-| Formulaires | Formulaires React, Server Actions, `useActionState` et `useFormStatus` | Soumission, erreurs et états d'attente gérés avec les outils déjà fournis par React/Next.js | Inclus dans le socle ; formulaires à développer |
+| Composants | React, primitives Radix UI et icônes Lucide | Composants réutilisables, menu mobile avec gestion du focus et icônes accessibles | Intégrés |
+| Formulaires | Formulaires React, Server Actions et `useActionState` | Soumission, erreurs et états d'attente gérés avec les outils React et Next.js | Intégrés |
 | Validation | Zod 4.6.7 | Règles partagées et validation systématique des entrées sur le serveur | Installé |
 | Base relationnelle | PostgreSQL 17 avec Docker Compose en développement | Relations entre utilisateurs, thèmes, abonnements, articles et commentaires ; contraintes d'intégrité | Connexion vérifiée localement |
 | ORM et migrations | Prisma 7.10.1 et `@prisma/adapter-pg` | Accès typés, migrations versionnées et intégration avec PostgreSQL et Better Auth | Schéma métier et migration initiale disponibles |
@@ -174,12 +175,12 @@ Le MVP utilise les états React et les URL pour les interactions nécessaires. L
 
 ### Mise en place restante
 
-1. Configurer les tests d'intégration avec PostgreSQL et les parcours Playwright. Playwright couvrira les pages avec des composants serveur asynchrones.
-2. Ajouter les contrôles automatisés, mesurer les performances des écrans et préparer la revue technique.
+1. Ajouter les suites versionnées d'intégration PostgreSQL (7B) et de parcours Playwright (7C).
+2. Compléter la revue technique avec les résultats de ces suites et des mesures de performance (7D).
 
 ### Documentation des choix
 
-Les justifications, limites, schémas, résultats de tests et mesures réelles alimenteront le rapport du projet. Aucune mesure ou couverture n'est présumée avant exécution.
+La [documentation du projet](DOCUMENTATION.md) présente les choix, les résultats obtenus et les vérifications à reprendre.
 
 - [Séparation des accès aux données avec Next.js](https://nextjs.org/docs/app/guides/data-security)
 - [Intégration Better Auth avec Next.js](https://better-auth.com/docs/integrations/next)
@@ -199,7 +200,7 @@ Audit du 20 novembre 2026 après migration de Prisma : 16 alertes, dont 10 modé
 
 Audit du 4 décembre 2026 après l'ajout de Better Auth. La mise à jour ciblée de `cross-spawn` vers 7.1.2 a retiré l'alerte critique apparue depuis le précédent audit. Le total est de 10 alertes modérées et 6 élevées, dont 3 élevées dans l'audit des dépendances de production.
 
-Ces alertes restent à traiter. Les corrections proposées impliquant des changements majeurs ou une rétrogradation des outils n'ont pas été appliquées automatiquement. Relancer `npm audit` pour consulter l'état courant.
+Lors de la préparation de la branche de livraison, `npm audit --omit=dev` a remonté trois alertes élevées sur `prisma`, `@prisma/config` et `effect`. Leur traitement reste un point de la revue technique. Relancer `npm audit` pour consulter l'état courant.
 
 ## Références
 

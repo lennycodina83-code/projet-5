@@ -4,7 +4,10 @@ import { prisma } from "@/lib/prisma";
 
 const author = { select: { name: true, displayUsername: true } } as const;
 
-/** Lit les articles des thèmes suivis dans l’ordre demandé. */
+/**
+ * Lit les articles des thèmes suivis dans l’ordre demandé.
+ * L’identifiant départage les articles publiés à la même date.
+ */
 export async function getFeed(userId: string, order: "asc" | "desc") {
   return prisma.post.findMany({
     where: { topic: { subscriptions: { some: { userId } } } },
