@@ -123,4 +123,30 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+.mdd-logo {
+  container-type: inline-size;
+}
+
+.mdd-logo-text {
+  font-size: 24cqw;
+  letter-spacing: -0.07em;
+}
+
+@utility mdd-field {
+  @apply min-h-11 w-full rounded-md border border-primary/70 bg-background px-3 py-2;
+}
+
+@utility mdd-button {
+  @apply inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-2 text-center text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-65;
+}
+
+@utility mdd-card {
+  @apply min-w-0 rounded-lg bg-muted p-4;
 }

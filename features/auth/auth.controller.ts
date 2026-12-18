@@ -1,35 +1,15 @@
 "use server";
 
 import { isAPIError } from "better-auth/api";
+import { redirect } from "next/navigation";
 import { z } from "zod";
-import { registerAccount } from "./auth.service";
+import { registerAccount, signInAccount, signOutAccount } from "./auth.service";
+import { emailSchema, passwordSchema, usernameSchema } from "./auth.validation";
 
 const registerSchema = z.object({
-  username: z
-    .string("Renseigne ton pseudo.")
-    .trim()
-    .min(3, "Le pseudo doit contenir au moins 3 caractères.")
-    .max(30, "Le pseudo doit contenir au plus 30 caractères.")
-    .regex(
-      /^[a-z0-9_.]+$/i,
-      "Utilise des lettres, des chiffres, des points ou des tirets bas.",
-    ),
-  email: z
-    .string("Renseigne ton adresse e-mail.")
-    .trim()
-    .pipe(z.email("Renseigne une adresse e-mail valide.")),
-  password: z
-    .string("Renseigne ton mot de passe.")
-    .min(8, "Le mot de passe doit contenir au moins 8 caractères.")
-    .max(128, "Le mot de passe doit contenir au plus 128 caractères.")
-    .refine(
-      (password) =>
-        /\p{Lu}/u.test(password) &&
-        /\p{Ll}/u.test(password) &&
-        /\p{Nd}/u.test(password) &&
-        /[\p{P}\p{S}]/u.test(password),
-      "Ajoute une majuscule, une minuscule, un chiffre et un caractère spécial.",
-    ),
+  username: usernameSchema,
+  email: emailSchema,
+  password: passwordSchema,
 });
 
 export type RegistrationState = {
@@ -70,4 +50,47 @@ export async function register(
   }
 
   return { status: "success", message: "Demande d’inscription prise en compte." };
+}
+
+const loginSchema = z.object({
+  identifier: z.string().trim().min(1),
+  password: z.string().min(1).max(128),
+});
+
+export type LoginState = { message?: string };
+
+/** Vérifie le formulaire et ouvre la session avant le retour à l’accueil. */
+export async function login(
+  _previousState: LoginState,
+  formData: FormData,
+): Promise<LoginState> {
+  const result = loginSchema.safeParse({
+    identifier: formData.get("identifier"),
+    password: formData.get("password"),
+  });
+  if (!result.success) {
+    return { message: "Renseigne ton e-mail ou ton pseudo et ton mot de passe." };
+  }
+
+  try {
+    await signInAccount(result.data.identifier, result.data.password);
+  } catch (error) {
+    const code = isAPIError(error) ? error.body?.code : undefined;
+    if (
+      code === "INVALID_EMAIL_OR_PASSWORD" ||
+      code === "INVALID_USERNAME_OR_PASSWORD"
+    ) {
+      return { message: "Identifiant ou mot de passe incorrect." };
+    }
+
+    return { message: "La connexion est momentanément indisponible. Réessaie." };
+  }
+
+  redirect("/");
+}
+
+/** Ferme la session et redirige vers l’accueil public. */
+export async function logout() {
+  await signOutAccount();
+  redirect("/");
 }

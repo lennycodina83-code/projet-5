@@ -4,7 +4,6 @@ import { useActionState, useState } from "react";
 import { register, type RegistrationState } from "./auth.controller";
 
 const initialState: RegistrationState = { status: "idle" };
-const inputClass = "w-full rounded-md border border-input px-3 py-2";
 const errorClass = "text-sm text-destructive";
 
 export function RegisterForm() {
@@ -32,7 +31,7 @@ export function RegisterForm() {
           onChange={(event) => setUsername(event.target.value)}
           aria-invalid={Boolean(errors?.username)}
           aria-describedby={errors?.username ? "username-error" : undefined}
-          className={inputClass}
+          className="mdd-field"
         />
         {errors?.username && (
           <p id="username-error" role="alert" className={errorClass}>
@@ -55,7 +54,7 @@ export function RegisterForm() {
           onChange={(event) => setEmail(event.target.value)}
           aria-invalid={Boolean(errors?.email)}
           aria-describedby={errors?.email ? "email-error" : undefined}
-          className={inputClass}
+          className="mdd-field"
         />
         {errors?.email && (
           <p id="email-error" role="alert" className={errorClass}>
@@ -76,7 +75,7 @@ export function RegisterForm() {
           required
           aria-invalid={Boolean(errors?.password)}
           aria-describedby={errors?.password ? "password-hint password-error" : "password-hint"}
-          className={inputClass}
+          className="mdd-field"
         />
         <p id="password-hint" className="text-sm text-muted-foreground">
           8 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial.
@@ -93,7 +92,7 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+        className="mdd-button mx-auto flex w-fit min-w-32"
       >
         {isPending ? "Inscription en cours…" : "S’inscrire"}
       </button>

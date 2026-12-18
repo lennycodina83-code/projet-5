@@ -92,17 +92,15 @@ Ajoutez une représentation visuelle des relations (Schéma Prisma / Diagramme E
 
 ### **3.1 Stratégie de test**
 
-Décrivez les tests mis en place :
-
-* **unitaires** (Vitest/Jest), **d'intégration**, **end-to-end** (Playwright/Cypress),
-* frameworks utilisés,
-* taux de couverture.
-
 | Type de test | Outil / framework | Portée | Résultats |
 | :---- | :---- | :---- | :---- |
-| Test unitaire | Vitest | Server Actions / Utils |  |
-| Test d'intégration | React Testing Library | Composants Client / Server |  |
-| Test e2e | Playwright | Parcours critiques |  |
+| Tests unitaires | Vitest 5.1.2 et couverture V8 | Schémas Zod du compte, des articles et des commentaires | 28 tests réussis |
+| Tests d'intégration | Vitest et PostgreSQL | Persistance, contraintes et filtrage du fil | À mettre en place |
+| Tests de parcours | Playwright | Parcours critiques dans le navigateur | Suite à mettre en place |
+
+Le premier test passe `Dev123!x` à `passwordSchema.safeParse` et vérifie que le résultat indique une réussite. Cette chaîne a huit caractères et contient les quatre types de caractères attendus. Les scénarios suivants retirent un type de caractère à la fois pour vérifier chaque règle séparément.
+
+`npm test` lance la suite. `npm run test:coverage` génère un rapport consultable dans `coverage/index.html`. Vitest avec V8 a mesuré 100 % des lignes, des instructions, des fonctions et des branches sur les deux fichiers de validation. Le calcul porte sur les schémas Zod inclus dans `vitest.config.mts`.
 
 ### **3.2 Rapport de performance et optimisation**
 
